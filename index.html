@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Mean ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Itim&display=swap" rel="stylesheet">
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #fce4ec;
+            font-family: 'Itim', cursive;
+            overflow: hidden;
+            transition: 0.5s;
+        }
+
+        /* หน้าซองจดหมาย */
+        #letter-page {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: #fce4ec;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: 1s ease-in-out;
+        }
+
+        #letter-icon {
+            font-size: 180px;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: pulse-shine 2s infinite;
+            filter: drop-shadow(0 15px 25px rgba(216, 27, 96, 0.2));
+        }
+
+        .letter-hint {
+            color: #d81b60;
+            font-size: 1.6rem;
+            margin-top: 20px;
+            font-weight: bold;
+            text-align: center;
+            animation: text-glow 2s infinite alternate;
+        }
+
+        /* ปรับข้อความเตือนหูฟังให้เด่นขึ้น */
+        .audio-hint {
+            color: #c2185b;
+            font-size: 1.3rem; /* ขนาดใหญ่ขึ้น */
+            margin-top: 15px;
+            padding: 8px 20px;
+            background: rgba(255, 255, 255, 0.5); /* เพิ่มพื้นหลังจางๆ ให้ดูเด่น */
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: bounceSmall 2s infinite; /* เพิ่มการขยับ */
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        @keyframes bounceSmall {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .main-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 40px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 320px;
+            min-height: 450px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #emoji-display { font-size: 100px; margin-bottom: 20px; animation: bounce 2s infinite; }
+        h1 { color: #d81b60; font-size: 1.5rem; margin-bottom: 25px; line-height: 1.5; padding: 0 10px; }
+
+        .btn-container { display: flex; justify-content: center; align-items: center; gap: 20px; margin-top: 10px; width: 100%; }
+        
+        button.control-btn { 
+            padding: 12px 28px; 
+            border: none; 
+            border-radius: 20px; 
+            cursor: pointer; 
+            font-family: 'Itim', cursive; 
+            font-size: 1.3rem; 
+            transition: all 0.3s; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        #yesBtn { background-color: #ff4081; color: white; }
+        #noBtn { background-color: #bdbdbd; color: white; position: relative; }
+
+        .heart-burst {
+            position: fixed;
+            pointer-events: none;
+            font-size: 40px;
+            z-index: 10001;
+            animation: burst 2s ease-out forwards;
+        }
+
+        @keyframes burst {
+            0% { transform: translate(0, 0) scale(0); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(var(--s)) rotate(var(--tr)); opacity: 0; }
+        }
+
+        @keyframes pulse-shine {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        @keyframes text-glow {
+            from { text-shadow: 0 0 5px #ff80ab; opacity: 0.8; }
+            to { text-shadow: 0 0 20px #ff4081; opacity: 1; }
+        }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+        #success-content {
+            display: none;
+            background: #fffafa;
+            padding: 2.5rem;
+            border-radius: 25px;
+            border-left: 12px solid #ff4081;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 310px;
+            text-align: left;
+        }
+
+        .heart-particle {
+            position: fixed;
+            pointer-events: none;
+            font-size: 25px;
+            animation: float-up 1.5s ease-out forwards;
+            z-index: 1000;
+        }
+        @keyframes float-up { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-150px); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div id="letter-page">
+        <div id="letter-icon" onclick="openAndBurst(event)">✉️</div>
+        <p class="letter-hint">มีจดหมายถึงน้องมีน... ✨<br>(กดเปิดดูสิ)</p>
+        <div class="audio-hint">🎧 ลองใส่หูฟังก่อนเปิดจดหมายนี้ดูก่อนนะ...</div>
+    </div>
+
+    <div id="question-card" class="main-card">
+        <div id="emoji-display">🐻‍❄️</div>
+        <h1 id="main-text">มีนสนใจไปดูหนังด้วยกันกับพี่ไหมมมม 🍿</h1>
+        <div class="btn-container">
+            <button id="yesBtn" class="control-btn" onclick="sayYes()">สนใจจจจ</button>
+            <button id="noBtn" class="control-btn" onmouseover="handleNoHover()" onclick="handleNoClick()">ไม่ไปอะ</button>
+        </div>
+    </div>
+
+    <div id="success-content">
+        <h2 style="text-align: center; color: #d81b60; margin-bottom: 20px;">เย้! ดีใจที่สุดเลย ❤️</h2>
+        <div style="line-height: 1.7; color: #444;">
+            ถึง น้องมีน,<br><br>
+            ขอบคุณมากนะที่ตอบตกลง พี่ตั้งใจทำเว็บนี้มาเพื่อชวนเราเลยนะเนี่ย เดี๋ยวพี่ทักไปนัดเวลาอีกทีนะ เตรียมตัวรอไว้ได้เลย!<br><br>
+            ไปดูหนังด้วยกันนะ...
+        </div>
+        <div style="text-align: right; font-weight: bold; color: #d81b60; margin-top: 25px;">จาก... พี่เอง 😊</div>
+    </div>
+
+    <audio id="mainMusic" src="mp3" preload="auto" loop></audio>
+
+    <script>
+        const burstElements = ['❤️', '💖', '✨', '⭐', '🌸'];
+        let clickCount = 0;
+        const messages = ["กดไม่ติดหละสิ ลองอีกรอบนะ", "ใจร้ายจัง... ลองคิดอีกทีนะ", "ยังอีกกกก! 😜", "ไปเหอะนะ นะนะนะ", "ตื๊อเท่านั้นที่ครองโลกกก"];
+        const emojis = ["🥺", "😢", "😭", "😮‍💨", "🤕"];
+
+        function openAndBurst(event) {
+            const letter = document.getElementById('letter-icon');
+            const letterPage = document.getElementById('letter-page');
+            const music = document.getElementById('mainMusic');
+            
+            if (music) {
+                music.currentTime = 20; // เริ่มเล่นวินาทีที่ 20
+                music.play().catch(error => {
+                    console.log("Audio play failed:", error);
+                });
+            }
+
+            letter.innerText = '📂';
+            
+            const x = event.clientX || window.innerWidth / 2;
+            const y = event.clientY || window.innerHeight / 2;
+
+            for (let i = 0; i < 45; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.innerHTML = burstElements[Math.floor(Math.random() * burstElements.length)];
+                    heart.className = 'heart-burst';
+                    heart.style.left = x + 'px';
+                    heart.style.top = y + 'px';
+                    
+                    const tx = (Math.random() - 0.5) * 800 + 'px';
+                    const ty = (Math.random() - 0.5) * 800 + 'px';
+                    const tr = Math.random() * 1080 + 'deg';
+                    const ts = Math.random() * 1.2 + 0.8;
+                    
+                    heart.style.setProperty('--tx', tx);
+                    heart.style.setProperty('--ty', ty);
+                    heart.style.setProperty('--tr', tr);
+                    heart.style.setProperty('--s', ts);
+                    
+                    document.body.appendChild(heart);
+                    setTimeout(() => heart.remove(), 2000);
+                }, i * 25);
+            }
+
+            setTimeout(() => {
+                letterPage.style.opacity = '0';
+                letterPage.style.pointerEvents = 'none';
+                setTimeout(() => { letterPage.style.display = 'none'; }, 1000);
+            }, 1200);
+        }
+
+        function handleNoClick() { clickCount === 0 ? updateStage() : dodge(); }
+        function handleNoHover() { if (clickCount >= 1) dodge(); }
+
+        function updateStage() {
+            document.getElementById('main-text').innerText = messages[clickCount % messages.length];
+            document.getElementById('emoji-display').innerText = emojis[clickCount % emojis.length];
+            clickCount++;
+        }
+
+        function dodge() {
+            const noBtn = document.getElementById('noBtn');
+            const padding = 100;
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - padding * 2) + padding;
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - padding * 2) + padding;
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+            updateStage();
+        }
+
+        function sayYes() {
+            for(let i=0; i<40; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.innerHTML = '❤️';
+                    heart.className = 'heart-particle';
+                    const rect = document.getElementById('yesBtn').getBoundingClientRect();
+                    heart.style.left = (rect.left + rect.width / 2 + (Math.random() - 0.5) * 50) + 'px';
+                    heart.style.top = rect.top + 'px';
+                    document.body.appendChild(heart);
+                    setTimeout(() => heart.remove(), 1500);
+                }, i * 40);
+            }
+            document.getElementById('question-card').style.display = 'none';
+            document.getElementById('success-content').style.display = 'block';
+            document.body.style.backgroundColor = '#f8bbd0';
+        }
+    </script>
+</body>
+</html>
